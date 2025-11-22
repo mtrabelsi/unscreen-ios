@@ -1,0 +1,265 @@
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         UNSCREEN iOS APP STRUCTURE                            ║
+║                         Built with Swift & SwiftUI                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📱 APP ARCHITECTURE
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ┌─────────────┐      ┌──────────────┐      ┌────────────┐                │
+│  │  SwiftUI    │─────▶│  ViewModel   │─────▶│  Service   │────▶ 🌐 API    │
+│  │  Views      │      │  (State)     │      │  (Network) │                 │
+│  └─────────────┘      └──────────────┘      └────────────┘                │
+│        │                     │                      │                       │
+│        │                     ▼                      │                       │
+│        │              ┌──────────────┐              │                       │
+│        └─────────────▶│   Models     │◀─────────────┘                       │
+│                       │  (Data)      │                                      │
+│                       └──────────────┘                                      │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+📂 FILE STRUCTURE
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  Unscreen/                                                                   │
+│  │                                                                           │
+│  ├── 📄 UnscreenApp.swift           ← Entry point (@main)                   │
+│  │                                    • SwiftUI App protocol                │
+│  │                                                                           │
+│  ├── 📄 ContentView.swift            ← Main UI (600 lines)                  │
+│  │                                    • All processing states               │
+│  │                                    • Gradient backgrounds                │
+│  │                                    • Animations & transitions            │
+│  │                                                                           │
+│  ├── 📁 Models/                                                             │
+│  │   └── 📄 JobModels.swift          ← Data structures                      │
+│  │                                    • API request/response                │
+│  │                                    • Processing states                   │
+│  │                                    • Job status enum                     │
+│  │                                                                           │
+│  ├── 📁 Services/                                                           │
+│  │   └── 📄 APIService.swift         ← Network layer (200 lines)            │
+│  │                                    • Create job                          │
+│  │                                    • S3 upload with progress             │
+│  │                                    • Status polling                      │
+│  │                                    • Download video                      │
+│  │                                                                           │
+│  ├── 📁 ViewModels/                                                         │
+│  │   └── 📄 VideoProcessingViewModel ← Business logic (90 lines)            │
+│  │                                    • State management                    │
+│  │                                    • Workflow orchestration              │
+│  │                                    • Error handling                      │
+│  │                                                                           │
+│  ├── 📁 Views/                                                              │
+│  │   └── 📄 VideoPicker.swift        ← Video selection (55 lines)           │
+│  │                                    • PHPicker wrapper                    │
+│  │                                    • UIKit integration                   │
+│  │                                                                           │
+│  └── 📄 Info.plist                   ← Configuration                        │
+│                                       • Permissions                         │
+│                                       • Network security                    │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+🔄 USER FLOW
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│   START                                                                      │
+│     │                                                                        │
+│     ▼                                                                        │
+│  ┌─────────────┐                                                            │
+│  │   IDLE      │  Welcome screen with gradient                              │
+│  │   STATE     │  • Feature cards                                           │
+│  └──────┬──────┘  • "Select Video" button                                   │
+│         │                                                                    │
+│         │ User taps button                                                  │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │   PHOTO     │  Native iOS picker                                         │
+│  │   PICKER    │  • Shows user's videos                                     │
+│  └──────┬──────┘  • Selects one video                                       │
+│         │                                                                    │
+│         │ Video selected                                                    │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │ SELECTING   │  Preview selected video                                    │
+│  │   STATE     │  • "Remove Background" button                              │
+│  └──────┬──────┘  • "Cancel" option                                         │
+│         │                                                                    │
+│         │ User confirms                                                     │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │ UPLOADING   │  Circular progress indicator                               │
+│  │   STATE     │  • 0% → 100%                                               │
+│  └──────┬──────┘  • Real-time updates                                       │
+│         │                                                                    │
+│         │ Upload complete                                                   │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │ PROCESSING  │  Animated spinner                                          │
+│  │   STATE     │  • Status updates (pending/processing)                     │
+│  └──────┬──────┘  • Poll every 3 seconds                                    │
+│         │                                                                    │
+│         │ Processing done                                                   │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │ COMPLETED   │  Success animation                                         │
+│  │   STATE     │  • Preview image                                           │
+│  └──────┬──────┘  • Download button                                         │
+│         │         • "Process Another" option                                │
+│         │                                                                    │
+│         │ User downloads                                                    │
+│         ▼                                                                    │
+│  ┌─────────────┐                                                            │
+│  │   SHARE     │  iOS share sheet                                           │
+│  │   SHEET     │  • Save to photos                                          │
+│  └─────────────┘  • Share to apps                                           │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+🌐 API WORKFLOW
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  STEP 1: Create Job                                                         │
+│  ┌────────────────────────────────────────────────────────┐                │
+│  │  POST /api/jobs                                        │                │
+│  │  Body: { user_id: "device-uuid" }                     │                │
+│  │  Response: { job_id, upload_url, status }             │                │
+│  └────────────────────────────────────────────────────────┘                │
+│                          │                                                  │
+│                          ▼                                                  │
+│  STEP 2: Upload to S3                                                       │
+│  ┌────────────────────────────────────────────────────────┐                │
+│  │  PUT <presigned-upload-url>                            │                │
+│  │  Header: Content-Type: video/mp4                       │                │
+│  │  Body: <video binary data>                             │                │
+│  └────────────────────────────────────────────────────────┘                │
+│                          │                                                  │
+│                          ▼                                                  │
+│  STEP 3: Start Processing                                                   │
+│  ┌────────────────────────────────────────────────────────┐                │
+│  │  POST /api/jobs/{job_id}/start                         │                │
+│  │  Response: 202 Accepted                                │                │
+│  │  Body: { message, job_id }                             │                │
+│  └────────────────────────────────────────────────────────┘                │
+│                          │                                                  │
+│                          ▼                                                  │
+│  STEP 4: Poll Status (every 3s)                                            │
+│  ┌────────────────────────────────────────────────────────┐                │
+│  │  GET /api/jobs/{job_id}                                │                │
+│  │  ┌──────────────────────────────────────────┐          │                │
+│  │  │  Loop until:                             │          │                │
+│  │  │  • status = "completed" OR               │          │                │
+│  │  │  • status = "failed"                     │          │                │
+│  │  │  Wait 3 seconds between polls            │          │                │
+│  │  └──────────────────────────────────────────┘          │                │
+│  └────────────────────────────────────────────────────────┘                │
+│                          │                                                  │
+│                          ▼                                                  │
+│  STEP 5: Download Result                                                    │
+│  ┌────────────────────────────────────────────────────────┐                │
+│  │  GET <presigned-download-url>                          │                │
+│  │  (from output_video_url in status response)            │                │
+│  │  Save to device storage                                │                │
+│  └────────────────────────────────────────────────────────┘                │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+🎨 UI DESIGN
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  Color Scheme:                                                              │
+│  ┌──────────────────────────────────────────────────────────┐              │
+│  │  Gradient: #667eea (purple) → #764ba2 (deep purple)     │              │
+│  │  Text: White with varying opacity                        │              │
+│  │  Accent: White buttons with colored text                 │              │
+│  └──────────────────────────────────────────────────────────┘              │
+│                                                                              │
+│  Typography:                                                                │
+│  • Title: 36pt Bold                                                         │
+│  • Headline: 18pt Semibold                                                  │
+│  • Body: 16pt Regular                                                       │
+│  • Subheadline: 14pt Regular                                                │
+│                                                                              │
+│  Components:                                                                │
+│  • Circular progress indicators                                            │
+│  • Rounded rectangle cards (16pt radius)                                   │
+│  • SF Symbols icons                                                         │
+│  • Smooth animations                                                        │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+📚 DOCUMENTATION FILES
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  📄 README.md                  → Project overview & features                │
+│  📄 SETUP.md                   → Step-by-step setup instructions            │
+│  📄 API_IMPLEMENTATION.md      → Detailed API integration guide             │
+│  📄 CONFIGURATION.md           → Customization & config options             │
+│  📄 PROJECT_OVERVIEW.md        → Comprehensive project documentation        │
+│  📄 QUICK_REFERENCE.md         → One-page cheat sheet                       │
+│  📄 CHECKLIST.md               → Development & deployment checklist         │
+│  📄 .gitignore                 → Git ignore patterns                        │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+✅ FEATURES IMPLEMENTED
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ✓ Video selection from photo library                                       │
+│  ✓ Real-time upload progress tracking                                       │
+│  ✓ Direct S3 upload (not proxied)                                          │
+│  ✓ Job status polling (3 second interval)                                  │
+│  ✓ Animated loading states                                                  │
+│  ✓ Error handling with retry                                                │
+│  ✓ Video download and sharing                                               │
+│  ✓ Beautiful gradient UI                                                    │
+│  ✓ Smooth state transitions                                                 │
+│  ✓ Device UUID management                                                   │
+│  ✓ iOS native share sheet                                                   │
+│  ✓ Comprehensive documentation                                              │
+│  ✓ No external dependencies                                                 │
+│  ✓ MVVM architecture                                                        │
+│  ✓ async/await concurrency                                                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+🚀 NEXT STEPS
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  1. Create Xcode project (iOS App, SwiftUI)                                │
+│  2. Add all Swift files to project                                          │
+│  3. Update API base URL in APIService.swift                                 │
+│  4. Configure signing with your team                                        │
+│  5. Build and run (⌘+R)                                                     │
+│  6. Test with real video                                                    │
+│  7. Customize colors/branding                                               │
+│  8. Add app icon                                                            │
+│  9. Deploy to TestFlight                                                    │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+📊 PROJECT STATS
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  Total Files:        13 (7 Swift + 6 Markdown)                             │
+│  Swift Code:         ~1,000 lines                                           │
+│  Documentation:      ~2,500 lines                                           │
+│  Dependencies:       0 (native iOS only)                                    │
+│  iOS Target:         15.0+                                                  │
+│  Language:           Swift 5.5+                                             │
+│  UI Framework:       SwiftUI                                                │
+│  Architecture:       MVVM                                                   │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                         🎉 PROJECT COMPLETE 🎉
+                   Ready to remove video backgrounds!
+
+═══════════════════════════════════════════════════════════════════════════════
+```
+
